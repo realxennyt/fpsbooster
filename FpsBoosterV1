@@ -31,7 +31,7 @@ if not _G.Settings then
             ["Ignore Tools"] = false
         },
         Meshes = {
-            NoMesh = false,     -- keep shapes
+            NoMesh = true,     -- keep shapes
             NoTexture = true,   -- remove textures (big FPS boost)
             Destroy = false
         },
@@ -52,7 +52,7 @@ if not _G.Settings then
             Destroy = true     -- fully remove (safer and less lag)
         }, 
         Other = {
-            ["FPS Cap"] = true, -- Set this true to uncap FPS
+            ["FPS Cap"] = false, -- Set this true to uncap FPS
             ["No Camera Effects"] = true,
             ["No Clothes"] = true,
             ["Low Water Graphics"] = true,
