@@ -16,6 +16,13 @@ if not game:IsLoaded() then
         task.wait()
     until game:IsLoaded()
 end
+
+local Lighting = game:GetService("Lighting")
+
+-- Lighting settings moved outside the table
+Lighting.GlobalShadows = false
+Lighting.FogEnd = 9e9
+
 if not _G.Settings then
     _G.Settings = {
         Players = {
@@ -24,35 +31,26 @@ if not _G.Settings then
             ["Ignore Tools"] = false
         },
         Meshes = {
-            NoMesh = false,
-            NoTexture = true,
-            Destroy = false
-        },
-        Images = {
-            Invisible = true,
-            Destroy = false
-        },
-        Explosions = {
-            Smaller = true,
-            Invisible = true, -- Not recommended for PVP games
-            Destroy = true -- Not recommended for PVP games
-        },
-        Particles = {
-            Invisible = true,
-            Destroy = true
-        },
-        TextLabels = {
-            LowerQuality = false,
-            Invisible = false,
+            NoMesh = false,     -- keep shapes
+            NoTexture = true,   -- remove textures (big FPS boost)
             Destroy = false
         },
         MeshParts = {
             LowerQuality = true,
-            Invisible = false,
+            Invisible = false,  -- IMPORTANT: keep visible
             NoTexture = true,
             NoMesh = false,
             Destroy = false
         },
+        Particles = {
+            Invisible = true,   -- remove effects (good FPS)
+            Destroy = true
+        },
+        Explosions = {
+            Smaller = true,
+            Invisible = true,   -- less visual spam
+            Destroy = true     -- fully remove (safer and less lag)
+        }, 
         Other = {
             ["FPS Cap"] = true, -- Set this true to uncap FPS
             ["No Camera Effects"] = true,
@@ -70,7 +68,6 @@ if not _G.Settings then
 end
 
 local Players = game:GetService("Players")
-local Lighting = game:GetService("Lighting")
 local StarterGui = game:GetService("StarterGui")
 local MaterialService = game:GetService("MaterialService")
 
@@ -111,14 +108,15 @@ local function CheckIfBad(Inst)
                     Inst.TextureId = ""
                 end
             end
-            if _G.Settings.Meshes.Destroy or _G.Settings["No Meshes"] then
+            if _G.Settings.Meshes.Destroy then
                 Inst:Destroy()
-            end
+            end 
         elseif Inst:IsA("FaceInstance") then
-            if _G.Settings.Images.Invisible then
-                Inst.Transparency = 1
+            -- Fixed to use correct settings
+            if _G.Settings.Meshes.NoTexture then
+                Inst.Texture = ""
             end
-            if _G.Settings.Images.Destroy then
+            if _G.Settings.Meshes.Destroy then
                 Inst:Destroy()
             end
         elseif Inst:IsA("Explosion") then
@@ -140,14 +138,14 @@ local function CheckIfBad(Inst)
                 Inst:Destroy()
             end
         elseif Inst:IsA("TextLabel") or Inst:IsA("TextButton") or Inst:IsA("TextBox") then
-            if _G.Settings.TextLabels.LowerQuality then
+            if _G.Settings.TextLabels and _G.Settings.TextLabels.LowerQuality then
                 Inst.TextStrokeTransparency = 1
                 Inst.TextTransparency = 0.5
             end
-            if _G.Settings.TextLabels.Invisible then
+            if _G.Settings.TextLabels and _G.Settings.TextLabels.Invisible then
                 Inst.TextTransparency = 1
             end
-            if _G.Settings.TextLabels.Destroy then
+            if _G.Settings.TextLabels and _G.Settings.TextLabels.Destroy then
                 Inst:Destroy()
             end
         elseif Inst:IsA("MeshPart") then
@@ -169,3 +167,11 @@ local function CheckIfBad(Inst)
         end
     end
 end
+
+for _, v in pairs(game:GetDescendants()) do
+    CheckIfBad(v)
+end
+
+game.DescendantAdded:Connect(function(v)
+    CheckIfBad(v)
+end)
